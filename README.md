@@ -38,6 +38,10 @@ The menu also has a **Simple view**: the same content on one plain page. It open
 - **Resume:** `public/Deepak_Resume.pdf`
 - **Portrait:** `public/avatar/ink.webp` (sketch) and `public/avatar/paint.webp` (colour). Same size, transparent background
 
+## Music
+
+The sound button plays `public/audio/theme.mp3`, an original piece composed for this site. It loops and dips under the sound effects. To use other music, replace that file and update `THEME_SECONDS` in `src/audio.ts` to its length.
+
 ## How it works
 
 - `src/art/` draws every prop in code. Each drawing runs twice with the same random seed, once in pencil and once in paint, so the lines match exactly.

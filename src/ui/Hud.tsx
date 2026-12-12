@@ -29,7 +29,7 @@ export function Hud() {
       {inRoom && <button className="chip back" onClick={() => void travel('hall', 'white')} aria-label="Back to the hallway"><Icon d={I.back} /></button>}
       <div className="chips">
         <button className="chip" onClick={() => s.set({ menu: true, card: null })} aria-label="Menu"><Icon d={I.menu} /></button>
-        <button className="chip" aria-pressed={s.sound} onClick={() => { s.set({ sound: !s.sound }); sfx.pop() }} aria-label="Sound"><Icon d={s.sound ? I.sound : I.mute} /></button>
+        <button className="chip" aria-pressed={s.sound} onClick={() => { s.set({ sound: !s.sound }); sfx.pop() }} aria-label="Sound and music" title="Sound and music"><Icon d={s.sound ? I.sound : I.mute} /></button>
         <button className="chip" aria-pressed={s.paintAll} onClick={() => { s.set({ paintAll: !s.paintAll }); sfx.scratch() }} aria-label="Paint everything" title="Paint everything"><Icon d={I.brush} /></button>
       </div>
       {!s.card && !s.message && !s.traveling && (
