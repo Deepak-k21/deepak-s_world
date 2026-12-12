@@ -7,7 +7,7 @@ import { roomArt, shared } from '../assets'
 import { highlights, journey, profile, skills } from '../data/content'
 import { coarse, reduced, useStore } from '../store'
 import { drain, pointer } from '../input'
-import { Bob, Cloud, Sky, clamp, damp, focusPose, setFog, setLens, useAspect } from './common'
+import { Bob, Cloud, Sky, clamp, damp, focusPose, setFog, setLens, steer, useAspect } from './common'
 
 const A = roomArt.about
 /** Distances along the flight. */
@@ -44,11 +44,12 @@ export function About() {
 
     const f = st.focus >= 0 ? signs.current[st.focus] : null
     const free = coarse || reduced ? 0 : 1
+    const look = steer(dt, !f)
     if (f) { f.getWorldPosition(v.current); focusPose(cam, v.current, 3.1, 2.12, pose.current) }
-    else pose.current.set(pointer.x * 0.7 * free, pointer.y * 0.4 * free, -st.at)
+    else pose.current.set(look.x * 1.2, look.y * 0.5, -st.at)
     const k = reduced ? 100 : f ? 3 : 6
     cam.position.set(damp(cam.position.x, pose.current.x, k, dt), damp(cam.position.y, pose.current.y, k, dt), damp(cam.position.z, pose.current.z, k, dt))
-    cam.rotation.set(0, 0, reduced ? 0 : clamp(-pointer.x * 0.015 * free, -0.03, 0.03))
+    cam.rotation.set(look.y * 0.05, -look.x * 0.16, -look.x * 0.025)
 
     if (plane.current) {
       // The paper plane leads the way and banks with the pointer.

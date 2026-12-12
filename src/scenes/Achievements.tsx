@@ -4,9 +4,9 @@ import * as THREE from 'three'
 import { Art, PaintGroup } from '../gl/Art'
 import { roomArt } from '../assets'
 import { achievements } from '../data/content'
-import { coarse, reduced, useStore } from '../store'
-import { drain, pointer } from '../input'
-import { Sky, clamp, damp, focusPose, setFog, setLens, useAspect, wrap } from './common'
+import { reduced, useStore } from '../store'
+import { drain } from '../input'
+import { Sky, clamp, damp, focusPose, setFog, setLens, steer, useAspect, wrap } from './common'
 
 const A = roomArt.achievements
 const W = 2.3, H = 1.725, D = 1.5
@@ -60,11 +60,12 @@ export function Achievements() {
     })
 
     const f = st.focus >= 0 ? tvs.current[st.focus] : null
+    const look = steer(dt, !f)
     if (f) { pose.current.copy(f.position); pose.current.z += D / 2; focusPose(cam, pose.current.clone(), W, H, pose.current) }
-    else { const free = coarse || reduced ? 0 : 1; pose.current.set(pointer.x * 0.5 * free, pointer.y * 0.3 * free, 8.4) }
+    else pose.current.set(look.x * 1.3, look.y * 0.5, 8.4)
     const k = reduced ? 100 : 3.2
     cam.position.set(damp(cam.position.x, pose.current.x, k, dt), damp(cam.position.y, pose.current.y, k, dt), damp(cam.position.z, pose.current.z, k, dt))
-    cam.rotation.set(0, 0, 0)
+    cam.rotation.set(look.y * 0.06, -look.x * 0.12, 0)
   })
 
   return (

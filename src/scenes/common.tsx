@@ -4,7 +4,8 @@ import * as THREE from 'three'
 import { Art } from '../gl/Art'
 import { shared } from '../assets'
 import { world } from '../gl/material'
-import { reduced } from '../store'
+import { coarse, reduced } from '../store'
+import { pointer } from '../input'
 
 export const damp = THREE.MathUtils.damp
 export const clamp = THREE.MathUtils.clamp
@@ -17,6 +18,20 @@ export function setLens(cam: THREE.Camera, fov: number, wide = 1) {
   // Phones are tall and narrow, so open the lens up to keep the scene in frame.
   const f = c.aspect < 1 ? Math.min(78, fov * (1 + (1 - c.aspect) * 0.75 * wide)) : fov
   if (Math.abs(c.fov - f) > 0.01) { c.fov = f; c.updateProjectionMatrix() }
+}
+
+/**
+ * Where the mouse says to look, from -1 (left) to 1 (right), smoothed.
+ * Soft near the middle so the view stays calm, strongest at the screen edges.
+ * Phones and reduced motion keep the camera still.
+ */
+const look = new THREE.Vector2()
+export function steer(dt: number, on = true) {
+  const live = on && !coarse && !reduced
+  const curve = (v: number) => v * (0.35 + 0.65 * Math.abs(v))
+  look.x = damp(look.x, live ? curve(pointer.x) : 0, 2.6, dt)
+  look.y = damp(look.y, live ? curve(pointer.y) : 0, 2.6, dt)
+  return look
 }
 
 export const setFog = (near: number, far: number, color = '#fffdf1') => { world.uFogRange.value.set(near, far); world.uFog.value.set(color) }

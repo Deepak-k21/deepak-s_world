@@ -4,9 +4,9 @@ import * as THREE from 'three'
 import { Art } from '../gl/Art'
 import { roomArt, shared } from '../assets'
 import { links, profile } from '../data/content'
-import { coarse, reduced, useStore } from '../store'
-import { drain, pointer } from '../input'
-import { Bob, Cloud, Sky, clamp, damp, setFog, setLens, useAspect } from './common'
+import { reduced, useStore } from '../store'
+import { drain } from '../input'
+import { Bob, Cloud, Sky, clamp, damp, setFog, setLens, steer, useAspect } from './common'
 
 const A = roomArt.contact
 type Post = keyof typeof A.posts
@@ -33,10 +33,10 @@ export function Contact() {
 
   useFrame(({ camera, clock }, dt) => {
     setLens(camera, 50, 0.45)
-    const t = clock.elapsedTime, free = coarse || reduced ? 0 : 1, s = st.current
+    const t = clock.elapsedTime, s = st.current, look = steer(dt)
     s.goal = clamp(s.goal + drain(dt).y * 0.003, 0, 2.2); s.at = damp(s.at, s.goal, 4, dt)
-    camera.position.set(damp(camera.position.x, pointer.x * 0.4 * free, 3, dt), tall ? 3.9 : 1.75, (tall ? 1.6 : 2.4) - s.at)
-    camera.rotation.set((tall ? -0.22 : -0.03) + pointer.y * 0.02 * free, -pointer.x * 0.04 * free, 0)
+    camera.position.set(look.x * 0.9, tall ? 3.9 : 1.75, (tall ? 1.6 : 2.4) - s.at)
+    camera.rotation.set((tall ? -0.22 : -0.03) + look.y * 0.05, -look.x * 0.2, 0)
     if (reduced) return
     if (sea.current) sea.current.uniforms.uScroll.value.set(Math.sin(t * 0.12) * 0.06, t * 0.012)
     if (boat.current) { boat.current.position.x = 6.5 + Math.sin(t * 0.07) * 3.4; boat.current.rotation.z = Math.sin(t * 0.8) * 0.05 }

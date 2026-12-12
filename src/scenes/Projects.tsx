@@ -4,9 +4,9 @@ import * as THREE from 'three'
 import { Art } from '../gl/Art'
 import { roomArt } from '../assets'
 import { projects } from '../data/content'
-import { coarse, reduced, useStore } from '../store'
+import { reduced, useStore } from '../store'
 import { drain, pointer } from '../input'
-import { Cloud, Sky, clamp, damp, focusPose, setFog, setLens, wrap } from './common'
+import { Cloud, Sky, clamp, damp, focusPose, setFog, setLens, steer, wrap } from './common'
 
 const A = roomArt.projects
 const GAP = 2.75, TOTAL = projects.length * GAP
@@ -56,11 +56,12 @@ export function Projects() {
     if (wallMat.current) wallMat.current.uniforms.uScroll.value.x = st.at * 0.052
 
     const f = st.focus >= 0 ? posters.current[st.focus] : null
+    const look = steer(dt, !f)
     if (f) focusPose(cam, target.current.set(f.position.x, f.position.y - 1.12, f.position.z), 2.15, 2.27, pose.current)
-    else { const free = coarse || reduced ? 0 : 1; pose.current.set(pointer.x * 0.35 * free, 2.28 + pointer.y * 0.15 * free, cam.aspect < 1 ? 7.4 : 8.2) }
+    else pose.current.set(look.x * 1.5, 2.28 + look.y * 0.3, cam.aspect < 1 ? 7.4 : 8.2)
     const k = reduced ? 100 : 3.2
     cam.position.set(damp(cam.position.x, pose.current.x, k, dt), damp(cam.position.y, pose.current.y, k, dt), damp(cam.position.z, pose.current.z, k, dt))
-    cam.rotation.set(0, 0, 0)
+    cam.rotation.set(look.y * 0.05, -look.x * 0.1, 0)
   })
 
   return (

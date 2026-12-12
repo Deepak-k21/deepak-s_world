@@ -5,12 +5,12 @@ import * as THREE from 'three'
 import { Art, PaintGroup } from '../gl/Art'
 import { avatarTextures } from '../gl/textures'
 import { hall as H } from '../assets'
-import { blocked, coarse, reduced, useStore } from '../store'
-import { drain, pointer } from '../input'
+import { blocked, reduced, useStore } from '../store'
+import { drain } from '../input'
 import { isRoom, trail, travel } from '../nav'
 import { sfx } from '../audio'
 import type { RoomId } from '../data/content'
-import { Bob, clamp, damp, mod, setFog, setLens, useAspect } from './common'
+import { Bob, clamp, damp, mod, setFog, setLens, steer, useAspect } from './common'
 
 /** Half width, height, and the length after which the corridor repeats. */
 const W = 3.1, HH = 4.3, LEN = 64
@@ -28,7 +28,6 @@ const memory = { t: 0 }
 export function Hall() {
   const cam = useRef({ t: 0, goal: 0, yaw: 0, x: 0, y: 1.82, z: 0, lead: 0, busy: false })
   const hinges = useRef<Partial<Record<RoomId, THREE.Group>>>({})
-  const look = useRef(new THREE.Vector2())
   const stepped = useRef(0)
 
   useEffect(() => {
@@ -77,8 +76,7 @@ export function Hall() {
     setLens(camera, 52, 0.55)
     const c = cam.current
     const tall = (camera as THREE.PerspectiveCamera).aspect < 1
-    const free = !c.busy && !reduced && !coarse ? 1 : 0
-    look.current.x = damp(look.current.x, pointer.x * free, 3, dt); look.current.y = damp(look.current.y, pointer.y * free, 3, dt)
+    const look = steer(dt, !c.busy)
 
     if (!c.busy) {
       // Wheel down walks forward; dragging up does the same on a phone.
@@ -95,9 +93,9 @@ export function Hall() {
     }
     const walk = Math.abs(c.goal - c.t)
     const bob = reduced || c.busy ? 0 : Math.sin(c.t * 3.7) * Math.min(0.045, walk * 0.03) + Math.sin(clock.elapsedTime * 0.9) * 0.008
-    camera.position.set(c.x + look.current.x * 0.25, c.y + bob + look.current.y * 0.1, c.z - c.lead)
+    camera.position.set(c.x + look.x * 0.3, c.y + bob + look.y * 0.12, c.z - c.lead)
     camera.rotation.order = 'YXZ'
-    camera.rotation.set(look.current.y * 0.03, c.yaw - look.current.x * 0.07, 0)
+    camera.rotation.set(look.y * 0.09, c.yaw - look.x * 0.42, 0)
   })
 
   return (

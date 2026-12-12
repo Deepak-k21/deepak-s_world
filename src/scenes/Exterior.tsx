@@ -6,10 +6,10 @@ import { Art, PaintGroup } from '../gl/Art'
 import { avatarTextures } from '../gl/textures'
 import { exterior as E } from '../assets'
 import { blocked, coarse, reduced, useStore } from '../store'
-import { drain, pointer } from '../input'
+import { drain } from '../input'
 import { travel } from '../nav'
 import { sfx } from '../audio'
-import { damp, setFog, setLens } from './common'
+import { setFog, setLens, steer } from './common'
 
 const DOOR_X = 0.9, DW = 1.06, DH = 2.26
 
@@ -18,7 +18,6 @@ export const front = { enter: () => {} }
 export function Exterior() {
   const left = useRef<THREE.Group>(null), right = useRef<THREE.Group>(null), swing = useRef<THREE.Group>(null), peek = useRef<THREE.Group>(null)
   const rig = useRef({ z: reduced ? 8.4 : 10.5, x: 0.2, y: 2.15, busy: false })
-  const look = useRef(new THREE.Vector2())
 
   const enter = () => {
     const r = rig.current
@@ -56,9 +55,9 @@ export function Exterior() {
     if (!r.busy && drain(dt).y > 90) enter()
     const tall = (camera as THREE.PerspectiveCamera).aspect < 1
     const k = r.busy || reduced || coarse ? 0 : 1
-    look.current.x = damp(look.current.x, pointer.x * k, 3, dt); look.current.y = damp(look.current.y, pointer.y * k, 3, dt)
-    camera.position.set((r.busy ? r.x : tall ? DOOR_X : r.x) + look.current.x * 0.45, r.y + look.current.y * 0.18, r.z)
-    camera.rotation.set(look.current.y * 0.015, -look.current.x * 0.03, 0)
+    const look = steer(dt, k > 0)
+    camera.position.set((r.busy ? r.x : tall ? DOOR_X : r.x) + look.x * 1.1, r.y + look.y * 0.3, r.z)
+    camera.rotation.set(look.y * 0.04, -look.x * 0.12, 0)
     if (swing.current && !reduced) swing.current.rotation.z = Math.sin(clock.elapsedTime * 1.3) * 0.09
   })
 
